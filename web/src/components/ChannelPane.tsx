@@ -10,6 +10,7 @@ import {
   type Member,
 } from "../lib/channels";
 import { Avatar } from "./Avatar";
+import { MessageStream } from "./MessageStream";
 
 export function ChannelPane() {
   const { channelId } = useParams();
@@ -84,8 +85,8 @@ export function ChannelPane() {
         </button>
       </header>
       <div className="pane__split">
-        <div className="pane__body">
-          <p className="pane__placeholder">Messages coming soon.</p>
+        <div className="pane__body pane__body--stream">
+          <MessageStream channelId={channel.id} channelName={channel.name} />
         </div>
         <aside
           className={`members${membersOpen ? " members--open" : ""}`}
