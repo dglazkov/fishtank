@@ -1,9 +1,71 @@
 rules_version = '2';
 
-// Placeholder: default deny everything. Real rules land in a later issue.
 service cloud.firestore {
   match /databases/{database}/documents {
-    match /{document=**} {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isAnonymous() {
+      return request.auth.token.firebase.sign_in_provider == 'anonymous';
+    }
+
+    function validDisplayName(name) {
+      return name is string && name.size() >= 1 && name.size() <= 50;
+    }
+
+    // users/{uid}: profile docs. Anyone signed in can read; only the owner
+    // can create/update, and isGuest must match the actual sign-in provider.
+    match /users/{uid} {
+      allow read: if signedIn();
+      allow create, update: if signedIn()
+        && request.auth.uid == uid
+        && validDisplayName(request.resource.data.displayName)
+        && request.resource.data.isGuest == isAnonymous();
+      allow delete: if false;
+    }
+
+    // channels/{id}: readable by any signed-in user. Writes are server-only
+    // (Cloud Run via Admin SDK, which bypasses rules).
+    match /channels/{channelId} {
+      allow read: if signedIn();
+      allow create, update, delete: if false;
+
+      // channels/{id}/messages/{msgId}
+      match /messages/{msgId} {
+        allow read: if signedIn();
+        allow create: if signedIn()
+          && request.resource.data.keys().hasOnly(['text', 'authorId', 'authorName', 'createdAt'])
+          && request.resource.data.keys().hasAll(['text', 'authorId', 'authorName', 'createdAt'])
+          && request.resource.data.authorId == request.auth.uid
+          && request.resource.data.text is string
+          && request.resource.data.text.size() >= 1
+          && request.resource.data.text.size() <= 2000
+          && request.resource.data.authorName is string
+          && request.resource.data.authorName.size() <= 50
+          && request.resource.data.createdAt == request.time;
+        allow update: if false;
+        allow delete: if signedIn() && resource.data.authorId == request.auth.uid;
+      }
+
+      // channels/{id}/members/{uid}
+      match /members/{uid} {
+        allow read: if signedIn();
+        allow create, update, delete: if signedIn() && request.auth.uid == uid;
+      }
+
+      // channels/{id}/presence/{uid}
+      match /presence/{uid} {
+        allow read: if signedIn();
+        allow create, update: if signedIn()
+          && request.auth.uid == uid
+          && request.resource.data.lastSeen == request.time;
+        allow delete: if signedIn() && request.auth.uid == uid;
+      }
+    }
+
+    // channelSlugs/{slug}: server-only uniqueness index. No client access.
+    match /channelSlugs/{slug} {
       allow read, write: if false;
     }
   }
