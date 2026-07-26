@@ -5,3 +5,10 @@ build/
 *.log
 .env
 .env.*
+
+# Firebase emulator artifacts
+firebase-debug.log
+*-debug.log
+.firebase/
+web/dist
+server/dist
