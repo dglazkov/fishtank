@@ -2,6 +2,8 @@ import { useState } from "react";
 import { Outlet, useParams } from "react-router-dom";
 import { useAuth } from "../auth/context";
 import { Avatar } from "./Avatar";
+import { ChannelList } from "./ChannelList";
+import { NewChannelForm } from "./NewChannelForm";
 
 export function Shell() {
   const { user, profile, signOut } = useAuth();
@@ -32,7 +34,8 @@ export function Shell() {
 
         <nav className="sidebar__channels" aria-label="Channels">
           <h2 className="sidebar__heading">Channels</h2>
-          <p className="sidebar__empty">No channels yet</p>
+          <ChannelList onNavigate={() => setSidebarOpen(false)} />
+          <NewChannelForm onCreated={() => setSidebarOpen(false)} />
         </nav>
 
         <footer className="sidebar__footer">
