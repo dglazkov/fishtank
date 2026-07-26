@@ -5,6 +5,7 @@ build/
 *.log
 .env
 .env.*
+!.env.example
 
 # Firebase emulator artifacts
 firebase-debug.log

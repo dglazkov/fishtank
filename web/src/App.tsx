@@ -1,13 +1,22 @@
-import { useState } from "react";
-import { formatCount } from "./lib";
+import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { AuthProvider } from "./auth/AuthProvider";
+import { AuthGate } from "./components/AuthGate";
+import { ChannelPane, HomePane } from "./components/ChannelPane";
+import { Shell } from "./components/Shell";
 
 export default function App() {
-  const [count, setCount] = useState(0);
-
   return (
-    <main>
-      <h1>Fishbowl</h1>
-      <button onClick={() => setCount((c) => c + 1)}>{formatCount(count)}</button>
-    </main>
+    <AuthProvider>
+      <AuthGate>
+        <BrowserRouter>
+          <Routes>
+            <Route path="/" element={<Shell />}>
+              <Route index element={<HomePane />} />
+              <Route path="c/:channelId" element={<ChannelPane />} />
+            </Route>
+          </Routes>
+        </BrowserRouter>
+      </AuthGate>
+    </AuthProvider>
   );
 }
