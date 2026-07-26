@@ -18,6 +18,7 @@ import {
 } from "../lib/presence";
 import { MemberList } from "./MemberList";
 import { MessageStream } from "./MessageStream";
+import { useToast } from "./Toast";
 
 /** How often online dots are re-evaluated so they decay without snapshots. */
 const FRESHNESS_TICK_MS = 15_000;
@@ -25,6 +26,7 @@ const FRESHNESS_TICK_MS = 15_000;
 export function ChannelPane() {
   const { channelId } = useParams();
   const { user, profile } = useAuth();
+  const { showError } = useToast();
   // undefined = loading, null = not found.
   const [channel, setChannel] = useState<Channel | null | undefined>(undefined);
   const [members, setMembers] = useState<Member[]>([]);
@@ -66,8 +68,9 @@ export function ChannelPane() {
     if (!channelId || !user || !channel) return;
     void joinChannel(db, channelId, user.uid, displayName).catch((err) => {
       console.error("failed to join channel", err);
+      showError("Couldn't join the channel. Check your connection.");
     });
-  }, [channelId, user, channel, displayName]);
+  }, [channelId, user, channel, displayName, showError]);
 
   // Presence heartbeat: starts on mount/route change, stops on unmount,
   // sign-out (user becomes null → cleanup runs), and tab hide/close.
