@@ -18,6 +18,7 @@ import {
 } from "../lib/messages";
 import { MessageInput } from "./MessageInput";
 import { MessageList } from "./MessageList";
+import { useToast } from "./Toast";
 
 /** How close to the bottom (px) counts as "at the bottom" for auto-scroll. */
 const NEAR_BOTTOM_PX = 120;
@@ -29,6 +30,7 @@ interface MessageStreamProps {
 
 export function MessageStream({ channelId, channelName }: MessageStreamProps) {
   const { user, profile } = useAuth();
+  const { showError } = useToast();
   // Live window over the newest page, kept in sync by onSnapshot.
   const [live, setLive] = useState<MessagePage | null>(null);
   // Older pages fetched on demand, plus messages that slid out of the live
@@ -134,6 +136,7 @@ export function MessageStream({ channelId, channelName }: MessageStreamProps) {
       setHasOlder(page.hasMore);
     } catch (err) {
       console.error("failed to load older messages", err);
+      showError("Couldn't load older messages. Try again.");
       prependAnchorRef.current = null;
     } finally {
       setLoadingOlder(false);
@@ -147,12 +150,14 @@ export function MessageStream({ channelId, channelName }: MessageStreamProps) {
     nearBottomRef.current = true;
     void sendMessage(db, channelId, user.uid, authorName, text).catch((err) => {
       console.error("failed to send message", err);
+      showError("Your message didn't send. Check your connection and try again.");
     });
   };
 
   const remove = (messageId: string) => {
     void deleteMessage(db, channelId, messageId).catch((err) => {
       console.error("failed to delete message", err);
+      showError("Couldn't delete that message.");
     });
   };
 

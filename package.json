@@ -12,7 +12,9 @@
     "rules-tests"
   ],
   "scripts": {
-    "dev": "concurrently -k -n emulators,web,server \"firebase emulators:start --only auth,firestore --project demo-fishbowl\" \"npm run dev -w web\" \"npm run dev -w server\"",
+    "predev": "node scripts/check-java.mjs",
+    "dev": "concurrently -k -n emulators,web,server \"firebase emulators:start --only auth,firestore --project demo-fishbowl\" \"npm run dev -w web\" \"node scripts/wait-for-firestore.mjs && npm run dev -w server\"",
+    "seed": "node scripts/seed.mjs",
     "test": "firebase emulators:exec --only auth,firestore --project demo-fishbowl \"npm run test:all\"",
     "test:all": "npm run test --workspaces --if-present",
     "typecheck": "npm run typecheck --workspaces --if-present",
